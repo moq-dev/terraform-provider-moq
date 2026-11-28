@@ -6,8 +6,13 @@ check:
 	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest run
 
 # Run what CI runs: the checks, then docs/ regenerated, which must match what is committed.
-ci: check docs
-	@test -z "$(git status --porcelain -- docs examples)" || { git status --short -- docs examples; echo "Commit the regenerated docs/ and examples/."; exit 1; }
+# Go and Terraform come from PATH when present, as on CI, and otherwise from nixpkgs, where
+# Terraform is unfree; OpenTofu cannot stand in, as tfplugindocs needs registry.terraform.io.
+ci:
+	@if command -v go >/dev/null && command -v terraform >/dev/null; then {{ just_executable() }} _ci; else NIXPKGS_ALLOW_UNFREE=1 nix shell --impure nixpkgs#go nixpkgs#terraform -c {{ just_executable() }} _ci; fi
+
+_ci: check docs
+	@test -z "$(git status --porcelain --untracked-files=all -- docs examples)" || { git status --short --untracked-files=all -- docs examples; echo "Commit the regenerated docs/ and examples/."; exit 1; }
 
 # Regenerate docs/ from the schema, templates/, and examples/.
 docs:
