@@ -7,7 +7,7 @@ check:
 
 # Run what CI runs: the checks, then docs/ regenerated, which must match what is committed.
 ci: check docs
-	git diff --compact-summary --exit-code -- docs examples || { echo "Commit the regenerated docs/ and examples/."; exit 1; }
+	@test -z "$(git status --porcelain -- docs examples)" || { git status --short -- docs examples; echo "Commit the regenerated docs/ and examples/."; exit 1; }
 
 # Regenerate docs/ from the schema, templates/, and examples/.
 docs:

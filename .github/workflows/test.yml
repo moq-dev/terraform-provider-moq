@@ -39,7 +39,8 @@ jobs:
         with:
           terraform_wrapper: false
       - run: cd tools && go generate ./...
-      - run: git diff --compact-summary --exit-code || (echo "Run 'just docs' and commit the result."; exit 1)
+      # Status, not diff, so a page generated for a new resource counts too.
+      - run: test -z "$(git status --porcelain)" || (git status --short; echo "Run 'just docs' and commit the result."; exit 1)
 
   # Creates and destroys real projects on staging (moq.wtf) with a dedicated
   # account's token. The token lives in the acceptance environment, which only
