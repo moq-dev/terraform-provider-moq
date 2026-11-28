@@ -25,10 +25,11 @@ Not yet published to the registries: the first release waits for the `/v1` contr
 
 ## Development
 
-Requires Go and [just](https://just.systems).
+Requires Go and [just](https://just.systems). `just ci`, which runs what CI runs and which the pre-push hook calls, also needs Terraform; without Go and Terraform on `PATH`, it fetches both with [Nix](https://nixos.org).
 
 ```sh
 just check   # build, vet, unit tests, lint
+just ci      # check, then fail if regenerated docs/ or examples/ differ from what is committed
 just docs    # regenerate docs/ from the schema, templates/, and examples/
 just acc     # acceptance tests: real projects on MOQ_ENDPOINT
 ```
