@@ -75,7 +75,7 @@ func patternSet(description string) schema.SetAttribute {
 func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "A MoQ Pro project: a namespace for broadcasts with its own keys, recordings, usage, and bill.\n\n" +
-			"An account can own a limited number of projects. If a create is refused for that limit, [ask support](mailto:support@moq.pro) to raise it.",
+			"An account can own a limited number of projects. If a create is refused for that limit, [contact us](mailto:hello@kixel.us) to raise it.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Immutable project ID, used in API paths and relay URLs.",
@@ -151,7 +151,7 @@ func (r *projectResource) Create(ctx context.Context, req resource.CreateRequest
 	})
 	if client.HasCode(err, "limit_reached") {
 		resp.Diagnostics.AddError("Project limit reached",
-			"This account owns as many projects as it may. Delete one, or ask support@moq.pro to raise the limit.")
+			"This account owns as many projects as it may. Delete one, or contact hello@kixel.us to raise the limit.")
 		return
 	}
 	if err != nil {
