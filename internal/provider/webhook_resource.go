@@ -141,10 +141,11 @@ func (r *webhookResource) Create(ctx context.Context, req resource.CreateRequest
 		resp.Diagnostics.AddError("Creating webhook", err.Error())
 		return
 	}
+	enabled := plan.Enabled.ValueBool()
 	plan.Secret = types.StringValue(hook.Secret)
 	webhookState(&plan, &hook)
 	// Every endpoint is created enabled.
-	if !plan.Enabled.ValueBool() {
+	if !enabled {
 		r.patch(ctx, &plan, map[string]any{"enabled": false}, "Disabling webhook", resp.Diagnostics.AddError)
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
