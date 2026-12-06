@@ -3,12 +3,12 @@
 page_title: "moq_usage Data Source - moq"
 subcategory: ""
 description: |-
-  Reads a project's metered usage, aggregated by UTC calendar period. The API reference https://moq.pro/doc/api defines each quantity.
+  Reads a project's metered usage, aggregated by UTC calendar period. The API reference https://doc.moq.pro/api defines each quantity.
 ---
 
 # moq_usage (Data Source)
 
-Reads a project's metered usage, aggregated by UTC calendar period. The [API reference](https://moq.pro/doc/api) defines each quantity.
+Reads a project's metered usage, aggregated by UTC calendar period. The [API reference](https://doc.moq.pro/api) defines each quantity.
 
 ## Example Usage
 

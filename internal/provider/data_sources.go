@@ -145,7 +145,7 @@ func (d *usageDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 		return schema.Float64Attribute{MarkdownDescription: description, Computed: true}
 	}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Reads a project's metered usage, aggregated by UTC calendar period. The [API reference](https://moq.pro/doc/api) defines each quantity.",
+		MarkdownDescription: "Reads a project's metered usage, aggregated by UTC calendar period. The [API reference](https://doc.moq.pro/api) defines each quantity.",
 		Attributes: map[string]schema.Attribute{
 			"project_id": schema.StringAttribute{MarkdownDescription: "The project's immutable ID.", Required: true},
 			"period": schema.StringAttribute{

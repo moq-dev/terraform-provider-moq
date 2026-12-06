@@ -2,7 +2,7 @@ package client
 
 import "strings"
 
-// The /v1 shapes this provider reads, from https://moq.pro/doc/api.json.
+// The /v1 shapes this provider reads, from https://doc.moq.pro/api.json.
 // Unknown response fields are ignored, so additive API changes are safe.
 
 type Public struct {
@@ -98,6 +98,17 @@ type SyncTarget struct {
 	PublishOrigin     *string  `json:"publishOrigin"`
 	CreatedAt         string   `json:"createdAt"`
 	UpdatedAt         string   `json:"updatedAt"`
+}
+
+type Webhook struct {
+	ID      string   `json:"id"`
+	URL     string   `json:"url"`
+	Events  []string `json:"events"`
+	Prefix  *string  `json:"prefix"`
+	Format  string   `json:"format"`
+	Enabled bool     `json:"enabled"`
+	// Secret is returned only by the create, and by its idempotent replay.
+	Secret string `json:"secret"`
 }
 
 type Recording struct {

@@ -7,8 +7,10 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -277,4 +279,83 @@ resource "moq_sync_target" "test" {
 			},
 		},
 	})
+}
+
+func TestAccWebhook(t *testing.T) {
+	project := testProjectName()
+	config := func(prefix string, enabled bool, events string) string {
+		return fmt.Sprintf(`
+resource "moq_project" "test" {
+  name = %q
+}
+
+resource "moq_webhook" "test" {
+  project_id = moq_project.test.id
+  url        = "https://hooks.example.com/acceptance?token=secret"
+  events     = [%s]
+  prefix     = %q
+  enabled    = %t
+}
+`, project, events, prefix, enabled)
+	}
+	resource.ParallelTest(t, resource.TestCase{
+		PreCheck:                 func() { preCheck(t) },
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{
+				// Created disabled: the create enables it, and the provider pauses it.
+				Config: config("live", false, `"broadcast.started", "recording.ready"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("moq_webhook.test", "format", "json"),
+					resource.TestCheckResourceAttr("moq_webhook.test", "prefix", "live"),
+					resource.TestCheckResourceAttr("moq_webhook.test", "enabled", "false"),
+					resource.TestCheckResourceAttr("moq_webhook.test", "events.#", "2"),
+					resource.TestCheckResourceAttrWith("moq_webhook.test", "secret", func(v string) error {
+						if !strings.HasPrefix(v, "whsec_") {
+							return fmt.Errorf("secret %q lacks the whsec_ prefix", v)
+						}
+						return nil
+					}),
+				),
+			},
+			{
+				// The single-item GET reads everything back but the secret.
+				ResourceName:            "moq_webhook.test",
+				ImportState:             true,
+				ImportStateIdFunc:       importID("moq_webhook.test"),
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"secret"},
+			},
+			{
+				Config: config("", true, `"recording.failed"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("moq_webhook.test", "prefix", ""),
+					resource.TestCheckResourceAttr("moq_webhook.test", "enabled", "true"),
+					resource.TestCheckTypeSetElemAttr("moq_webhook.test", "events.*", "recording.failed"),
+					resource.TestCheckResourceAttr("moq_webhook.test", "events.#", "1"),
+					resource.TestCheckResourceAttrSet("moq_webhook.test", "secret"),
+				),
+			},
+		},
+	})
+}
+
+func TestWebhookURL(t *testing.T) {
+	known := types.StringValue("https://hooks.example.com/moq?token=secret")
+	for _, tc := range []struct {
+		name  string
+		known types.String
+		read  string
+		want  string
+	}{
+		{"full read", known, "https://hooks.example.com/moq?token=secret", "https://hooks.example.com/moq?token=secret"},
+		{"withheld to its origin", known, "https://hooks.example.com", "https://hooks.example.com/moq?token=secret"},
+		{"another origin is drift", known, "https://other.example.com", "https://other.example.com"},
+		{"another path is drift", known, "https://hooks.example.com/other", "https://hooks.example.com/other"},
+		{"imported", types.StringNull(), "https://hooks.example.com", "https://hooks.example.com"},
+	} {
+		if got := webhookURL(tc.known, tc.read).ValueString(); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
 }

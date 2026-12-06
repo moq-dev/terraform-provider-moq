@@ -4,14 +4,14 @@ page_title: "moq_project Resource - moq"
 subcategory: ""
 description: |-
   A MoQ Pro project: a namespace for broadcasts with its own keys, recordings, usage, and bill.
-  An account can own a limited number of projects. If a create is refused for that limit, ask support mailto:support@moq.pro to raise it.
+  An account can own a limited number of projects. If a create is refused for that limit, contact us mailto:hello@kixel.us to raise it.
 ---
 
 # moq_project (Resource)
 
 A MoQ Pro project: a namespace for broadcasts with its own keys, recordings, usage, and bill.
 
-An account can own a limited number of projects. If a create is refused for that limit, [ask support](mailto:support@moq.pro) to raise it.
+An account can own a limited number of projects. If a create is refused for that limit, [contact us](mailto:hello@kixel.us) to raise it.
 
 ## Example Usage
 
