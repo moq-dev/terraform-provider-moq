@@ -100,6 +100,17 @@ type SyncTarget struct {
 	UpdatedAt         string   `json:"updatedAt"`
 }
 
+type Webhook struct {
+	ID      string   `json:"id"`
+	URL     string   `json:"url"`
+	Events  []string `json:"events"`
+	Prefix  *string  `json:"prefix"`
+	Format  string   `json:"format"`
+	Enabled bool     `json:"enabled"`
+	// Secret is returned only by the create, and by its idempotent replay.
+	Secret string `json:"secret"`
+}
+
 type Recording struct {
 	ID            string  `json:"id"`
 	BroadcastPath string  `json:"broadcastPath"`

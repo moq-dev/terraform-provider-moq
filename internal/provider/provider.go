@@ -38,7 +38,7 @@ func (p *moqProvider) Metadata(_ context.Context, _ provider.MetadataRequest, re
 
 func (p *moqProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manage [MoQ Pro](https://moq.pro) CDN projects, signing keys, recording rules, and sync targets through the `/v1` management API.",
+		MarkdownDescription: "Manage [MoQ Pro](https://moq.pro) CDN projects, signing keys, recording rules, sync targets, and webhooks through the `/v1` management API.",
 		Attributes: map[string]schema.Attribute{
 			"token": schema.StringAttribute{
 				MarkdownDescription: "Account API token (`moqpro_...`) from [account settings](https://moq.pro/settings/tokens). Managing resources needs a `write` token; creating projects needs one with access to all projects. Defaults to the `MOQ_TOKEN` environment variable.",
@@ -96,6 +96,7 @@ func (p *moqProvider) Resources(_ context.Context) []func() resource.Resource {
 		newSigningKeyResource,
 		newRecordingRuleResource,
 		newSyncTargetResource,
+		newWebhookResource,
 	}
 }
 

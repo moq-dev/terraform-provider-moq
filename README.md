@@ -1,6 +1,6 @@
 # Terraform provider for MoQ Pro
 
-Manage [MoQ Pro](https://moq.pro) CDN resources with Terraform or OpenTofu: projects, signing keys, recording rules, and sync targets, with usage and recordings as data sources. The provider is hand-written against the `/v1` [management API](https://moq.pro/doc/api).
+Manage [MoQ Pro](https://moq.pro) CDN resources with Terraform or OpenTofu: projects, signing keys, recording rules, sync targets, and webhooks, with usage and recordings as data sources. The provider is hand-written against the `/v1` [management API](https://moq.pro/doc/api).
 
 ```hcl
 terraform {
