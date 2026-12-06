@@ -67,7 +67,8 @@ func (r *webhookResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"url": schema.StringAttribute{
 				MarkdownDescription: "Where deliveries go: an HTTPS URL on a public host, with no IP literal or user:password. " +
-					"A `slack` or `discord` endpoint takes that platform's incoming-webhook URL. Sensitive, since a URL can carry a credential.",
+					"A `slack` or `discord` endpoint takes that platform's incoming-webhook URL. Sensitive, since a URL can carry a credential. " +
+					"A token without `keys:write` reads back only the origin, so the configured URL is kept, as after an import by such a token.",
 				Required:   true,
 				Sensitive:  true,
 				Validators: []validator.String{stringvalidator.LengthBetween(1, 2000)},
@@ -183,7 +184,9 @@ func (r *webhookResource) Update(ctx context.Context, req resource.UpdateRequest
 	// Only changed fields are sent: setting url needs keys:write, which a token
 	// managing only events or enabled may lack.
 	patch := map[string]any{}
-	if !plan.URL.Equal(state.URL) {
+	// A state URL that is the configured URL's origin is a withheld read, as after
+	// an import by a token without keys:write: there is nothing to write.
+	if !plan.URL.Equal(state.URL) && !withheld(plan.URL, state.URL.ValueString()) {
 		patch["url"] = plan.URL.ValueString()
 	}
 	if !plan.Events.Equal(state.Events) {
@@ -258,10 +261,17 @@ func webhookState(m *webhookModel, h *client.Webhook) {
 // does for a token without keys:write, since a path or query may hold a
 // credential. Any other difference is drift.
 func webhookURL(known types.String, read string) types.String {
-	if !known.IsNull() && !known.IsUnknown() {
-		if u, err := url.Parse(known.ValueString()); err == nil && u.Host != "" && strings.EqualFold(u.Scheme+"://"+u.Host, read) {
-			return known
-		}
+	if withheld(known, read) {
+		return known
 	}
 	return types.StringValue(read)
+}
+
+// withheld reports whether read is the origin the API returns in place of full.
+func withheld(full types.String, read string) bool {
+	if full.IsNull() || full.IsUnknown() {
+		return false
+	}
+	u, err := url.Parse(full.ValueString())
+	return err == nil && u.Host != "" && strings.EqualFold(u.Scheme+"://"+u.Host, read)
 }
