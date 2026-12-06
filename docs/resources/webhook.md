@@ -45,7 +45,7 @@ resource "moq_webhook" "slack" {
 
 - `events` (Set of String) Event types to deliver, such as `broadcast.started` or `recording.ready`. `billing.*` events also need the project's owner and a token with `billing:read` reaching every project.
 - `project_id` (String) The project's immutable ID.
-- `url` (String, Sensitive) Where deliveries go: an HTTPS URL on a public host, with no IP literal or user:password. A `slack` or `discord` endpoint takes that platform's incoming-webhook URL. Sensitive, since a URL can carry a credential.
+- `url` (String, Sensitive) Where deliveries go: an HTTPS URL on a public host, with no IP literal or user:password. A `slack` or `discord` endpoint takes that platform's incoming-webhook URL. Sensitive, since a URL can carry a credential. A token without `keys:write` reads back only the origin, so the configured URL is kept, as after an import by such a token.
 
 ### Optional
 
