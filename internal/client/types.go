@@ -2,7 +2,7 @@ package client
 
 import "strings"
 
-// The /v1 shapes this provider reads, from https://moq.pro/doc/api.json.
+// The /v1 shapes this provider reads, from https://doc.moq.pro/api.json.
 // Unknown response fields are ignored, so additive API changes are safe.
 
 type Public struct {
