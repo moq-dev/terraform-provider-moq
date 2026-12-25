@@ -38,7 +38,8 @@ Implementation:
     the `generate` job, and pin `terraform_version` in `generate` to match
     `acceptance`.
 - **Sweeper & Dependabot:**
-  - Update the `moq_project` sweeper in `internal/provider/provider_test.go` to
+  - Update the project sweeper (`moq_project`, or `kixel_project` once the rename
+    lands) in `internal/provider/provider_test.go` to
     match `tfacc-` on either `p.ID` or `p.Name` so unnamed or slug-ID test
     projects are never leaked.
   - Add `groups:` rules in `.github/dependabot.yml` (grouping Go minor/patch

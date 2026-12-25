@@ -2,7 +2,7 @@
 
 ## Goal
 
-Sync `moq_signing_key`, `moq_sync_target`, and `moq_webhook` to the settled
+Sync `kixel_signing_key`, `kixel_sync_target`, and `kixel_webhook` to the settled
 `/v1` contract, switch their reads to single-item `GET`s, fix all post-import,
 destructive-replace, validation, and silent-drift bugs, and add offline
 `httptest` provider tests.
@@ -14,11 +14,11 @@ Advances [#8](https://github.com/moq-dev/terraform-provider-moq/issues/8)
 Decided 2026-12-25 (`quest-plan`, maintainer delegated decisions):
 
 - ✅ Keep standard `Sensitive: true` + normalized origin drift detection for
-  `moq_sync_target.url` and `moq_webhook.url` rather than requiring Terraform
+  `kixel_sync_target.url` and `kixel_webhook.url` rather than requiring Terraform
   1.11+ `WriteOnly: true` + `*_version` attributes pre-1.0 (rejected: forcing
   version-bump boilerplate and dropping Terraform/OpenTofu < 1.11 support;
   additive `*_wo` attributes remain possible post-1.0).
-- ✅ Make `moq_signing_key.label` mutable in place via `PATCH /v1/projects/{pid}/keys/{id}`
+- ✅ Make `kixel_signing_key.label` mutable in place via `PATCH /v1/projects/{pid}/keys/{id}`
   instead of forcing destructive key replacement (rejected: keeping
   `RequiresReplace()` on `label`, which invalidates active tokens on a label
   edit).

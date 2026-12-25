@@ -2,45 +2,49 @@
 
 ## Goal
 
-Cut provider defaults, environment variables, error hints, and staging
-acceptance CI over to `https://api.kixel.ai/v1` / `https://api.kixel.wtf/v1`
-and `KIXEL_TOKEN` / `KIXEL_ENDPOINT`, verify the full Terraform and OpenTofu
+Cut provider defaults, dashboard and docs links, error hints, and staging
+acceptance CI over to `https://api.kixel.ai/v1` / `https://api.kixel.wtf/v1`,
+verify the full Terraform and OpenTofu
 acceptance matrix passes against `kixel.wtf`, and close issues #8 and #10.
 
 ## Plan
 
 Decided 2026-12-25 (`quest-plan`, maintainer delegated decisions):
 
-- ✅ Switch cleanly to `KIXEL_TOKEN` and `KIXEL_ENDPOINT` without keeping
-  `MOQ_TOKEN` / `MOQ_ENDPOINT` fallback shims (rejected: dual-env-var shims —
-  the provider has not published its first registry release yet).
-- ✅ Keep the Terraform/OpenTofu provider address `moq-dev/moq` (`moq_*`
-  resource prefix) while defaulting `endpoint` to `https://api.kixel.ai/v1` and
-  linking `https://kixel.ai` / `https://doc.kixel.ai`.
+- ✅ Default `endpoint` to `https://api.kixel.ai/v1` and link
+  `https://kixel.ai` / `https://doc.kixel.ai`.
+- ✅ Publish as `kixel-ai/kixel` with the `kixel_*` prefix and `KIXEL_TOKEN` /
+  `KIXEL_ENDPOINT`, without `moq` aliases (rejected: keep `moq-dev/moq` /
+  `moq_*`). The rename quest this epic requires does that work; this quest only
+  flips endpoints, links, and the staging token.
 
 Implementation:
 
 - Update `client.DefaultEndpoint` in `internal/client/client.go` to
   `https://api.kixel.ai/v1` (staging comment `https://api.kixel.wtf/v1`).
-- Update `internal/provider/provider.go` to read `KIXEL_TOKEN` and
-  `KIXEL_ENDPOINT`, referencing `kixel_...` organization/project tokens and
-  `https://kixel.ai/settings/tokens` in schema descriptions and diagnostics.
-- Update `internal/provider/provider_test.go` (`preCheck`, sweeper) and
-  `.github/workflows/test.yml` acceptance job: switch to
+- Update `internal/provider/provider.go` schema descriptions and diagnostics to
+  reference `kixel_...` organization/project tokens and
+  `https://kixel.ai/settings/tokens`.
+- Update the `.github/workflows/test.yml` acceptance job: switch to
   `KIXEL_ENDPOINT: https://api.kixel.wtf/v1` and
   `KIXEL_TOKEN: ${{ secrets.KIXEL_WTF_TOKEN }}`, and drop the
   job's `workflow_dispatch`-only condition so it runs on `push` to `main` again
   (and say so in `README.md`).
 - Expand `internal/provider/resources_test.go` acceptance tests to cover all
-  synced resources (`moq_project`, `moq_public_access`, `moq_session_limits`,
-  `moq_auth_endpoint`, `moq_signing_key`, `moq_recording_rule`,
-  `moq_sync_target`, `moq_webhook`) and data sources (`moq_project`,
-  `moq_recordings`, `moq_usage`) against `https://api.kixel.wtf/v1` (`moq_bucket`
+  synced resources (`kixel_project`, `kixel_public_access`, `kixel_session_limits`,
+  `kixel_auth_endpoint`, `kixel_signing_key`, `kixel_recording_rule`,
+  `kixel_sync_target`, `kixel_webhook`) and data sources (`kixel_project`,
+  `kixel_recordings`, `kixel_usage`) against `https://api.kixel.wtf/v1` (`kixel_bucket`
   remains covered by the offline `httptest` suite unless staging S3 credentials
   are provisioned), and run `just acc` locally + confirm green `Tests` CI on
   both Terraform and OpenTofu.
 - Update `templates/index.md.tmpl`, `README.md`, `examples/provider/provider.tf`,
-  and regenerate `docs/` with `just docs`.
+  and the remaining "MoQ Pro", `moq.pro`, and `moq.wtf` mentions, and regenerate
+  `docs/` with `just docs`.
+
+## Waiting
+
+- moq-dev/moq.pro: production `https://kixel.ai` must serve the dashboard and `https://doc.kixel.ai` the docs before the provider links to them, which happens in Step 2 of its `quest/m2/v2/live-cutover.md`. On 2026-12-25 `https://kixel.ai/settings/tokens` returned 404 (staging `https://kixel.wtf/settings/tokens` returned 200) and `doc.kixel.ai` did not resolve, while `https://api.kixel.ai/v1` already answered. Cleared once `curl -s -o /dev/null -w '%{http_code}\n'` prints 200 for both `https://kixel.ai/settings/tokens` and `https://doc.kixel.ai/quickstart`.
 
 ## Required
 
