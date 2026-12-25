@@ -37,11 +37,6 @@ Implementation:
   - Pass `cache-dependency-path` covering both `go.sum` and `tools/go.sum` in
     the `generate` job, and pin `terraform_version` in `generate` to match
     `acceptance`.
-  - Gate the `acceptance` job in `.github/workflows/test.yml` to
-    `workflow_dispatch` while the `/v1` contract sync is in flight (main's
-    `moq.wtf` acceptance run is already failing and firing `alert.yml` on every
-    push); [kixel-cutover.md](/quest/m0/v2-contract-sync/kixel-cutover.md)
-    re-enables push-triggered acceptance against `https://api.kixel.wtf/v1`.
 - **Sweeper & Dependabot:**
   - Update the `moq_project` sweeper in `internal/provider/provider_test.go` to
     match `tfacc-` on either `p.ID` or `p.Name` so unnamed or slug-ID test
