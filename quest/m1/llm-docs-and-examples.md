@@ -43,7 +43,7 @@ Implementation:
   - Run a Go test (`terraform-plugin-testing` `PlanOnly` or framework
     `ValidateResourceConfig` / `ValidateDataResourceConfig`) over every
     `examples/**/*.tf` file (injecting fixture stubs for shared references like
-    `moq_project.example` and `var.*`) so invalid or drifted examples fail
+    `kixel_project.example` and `var.*`) so invalid or drifted examples fail
     `just check`.
 - **Generated `llms.txt` (`tools/` + `justfile` + `.github/workflows/test.yml`):**
   - Add a small generator invoked by `just docs` that inspects the provider's

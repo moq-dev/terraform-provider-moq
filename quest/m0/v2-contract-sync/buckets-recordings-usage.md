@@ -2,8 +2,8 @@
 
 ## Goal
 
-Add the standalone `moq_bucket` resource with in-place credential rotation,
-sync `moq_recording_rule`, `data.moq_recordings`, and `data.moq_usage` to the
+Add the standalone `kixel_bucket` resource with in-place credential rotation,
+sync `kixel_recording_rule`, `data.kixel_recordings`, and `data.kixel_usage` to the
 settled `/v1` contract, eliminate the `bucket` + `retention_days` apply crash
 and non-empty rule delete trap, and add offline `httptest` provider tests.
 
@@ -13,16 +13,16 @@ Advances [#8](https://github.com/moq-dev/terraform-provider-moq/issues/8)
 (closed by [kixel-cutover.md](/quest/m0/v2-contract-sync/kixel-cutover.md)).
 Decided 2026-12-25 (`quest-plan`, maintainer delegated decisions):
 
-- ✅ Expose `/v1/projects/{pid}/buckets` as a first-class `moq_bucket` resource
-  (referencing `moq_bucket.x.id` from `moq_recording_rule.bucket_id`) rather
+- ✅ Expose `/v1/projects/{pid}/buckets` as a first-class `kixel_bucket` resource
+  (referencing `kixel_bucket.x.id` from `kixel_recording_rule.bucket_id`) rather
   than keeping an inline `bucket` block (rejected: inline bucket block, which
   the settled `/v1` recording-rule API removed and which forced destructive
   rule replacement on S3 key rotation).
-- ✅ Rotate `moq_bucket` credentials in place via
+- ✅ Rotate `kixel_bucket` credentials in place via
   `PUT /v1/projects/{pid}/buckets/{id}/credentials` (standard `Sensitive: true`
   attributes, no `RequiresReplace`) so rotating S3 keys never replaces buckets
   or rules.
-- ✅ Add opt-in `force_destroy` (default `false`) on `moq_recording_rule` to
+- ✅ Add opt-in `force_destroy` (default `false`) on `kixel_recording_rule` to
   call `DELETE /v1/projects/{pid}/recordings?rule={id}` before deleting the
   rule, and otherwise surface a clear diagnostic on `409 invalid_state`
   explaining how to remove recordings first (rejected: silently deleting
@@ -31,7 +31,7 @@ Decided 2026-12-25 (`quest-plan`, maintainer delegated decisions):
 
 Implementation:
 
-- **New `moq_bucket` resource (`internal/provider/bucket_resource.go`, registered in `provider.go`):**
+- **New `kixel_bucket` resource (`internal/provider/bucket_resource.go`, registered in `provider.go`):**
   - CRUD + `ImportState` (`project_id/id`) against
     `/v1/projects/{pid}/buckets` (`POST`, `GET /{id}`, `PATCH /{id}`,
     `DELETE /{id}`, `PUT /{id}/credentials` with `Safe: true`).
@@ -67,23 +67,23 @@ Implementation:
     disable PATCH), turning `409 invalid_state` into an actionable error naming
     `force_destroy`.
 - **`internal/provider/data_sources.go` & `internal/client/types.go`:**
-  - Sync `data.moq_recordings` to `GET /v1/projects/{pid}/recordings` with
+  - Sync `data.kixel_recordings` to `GET /v1/projects/{pid}/recordings` with
     optional `rule_id` filter; expose `id`, `path`, `format`, `status`
     (`live`/`ended`), `rule_id`, `bucket_id`, `object_prefix`, `duration_ms`
     (nullable `Int64`), `storage_bytes` (`Int64`), `transcript_status`,
     `started_at`, `ended_at`, `expires_at`.
-  - Sync `data.moq_usage` to `GET /v1/projects/{pid}/usage` with `granularity`
+  - Sync `data.kixel_usage` to `GET /v1/projects/{pid}/usage` with `granularity`
     (`hour` | `day` | `month`), `from`/`to` (RFC 3339 validator + `from < to`
     cross-check), optional `meter` and `tier` filters, and long-format `items`
     (`start`, `project`, `meter`, `tier`, `quantity` string, `cost_micros`
     `Int64`).
 - **Tests, examples, docs:**
-  - Add offline `httptest` provider tests for `moq_bucket` (including in-place
-    credential rotation and partial-update state safety), `moq_recording_rule`
+  - Add offline `httptest` provider tests for `kixel_bucket` (including in-place
+    credential rotation and partial-update state safety), `kixel_recording_rule`
     (managed `archive` vs BYOB `hls` validation, `retention_days` nullability,
-    `force_destroy`, `409` delete refusal), `data.moq_recordings`, and
-    `data.moq_usage` (RFC 3339 & `from < to` validation).
+    `force_destroy`, `409` delete refusal), `data.kixel_recordings`, and
+    `data.kixel_usage` (RFC 3339 & `from < to` validation).
   - Update `TestAccRecordingRule`, affected `examples/`, and regenerate `docs/`.
 
-Verification: `just ci` passes with offline mock tests covering `moq_bucket`,
-`moq_recording_rule`, `data.moq_recordings`, and `data.moq_usage`.
+Verification: `just ci` passes with offline mock tests covering `kixel_bucket`,
+`kixel_recording_rule`, `data.kixel_recordings`, and `data.kixel_usage`.
