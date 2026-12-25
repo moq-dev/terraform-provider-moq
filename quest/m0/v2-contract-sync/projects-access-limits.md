@@ -48,19 +48,21 @@ Implementation:
   - Update `data.moq_project` to drop `GET /spend-cap` and expose
     `id`, `name`, `org`, `role`, `created_at` with `id` `LengthAtLeast(1)`.
 - **New resources registered in `internal/provider/provider.go`:**
-  - `moq_public_access` (`GET`/`PUT /v1/projects/{pid}/public-access`,
-    `Delete` clears with `PUT {publish:[], subscribe:[]}`, import by
-    `project_id`, `publish`/`subscribe` sets max 20 canonical prefixes each).
+  - `moq_public_access` (`GET`/`PUT /v1/projects/{pid}/public-access` with
+    `Safe: true`, `Delete` clears with `PUT {publish:[], subscribe:[]}`, import
+    by `project_id`, `publish`/`subscribe` sets max 20 canonical prefixes each).
   - `moq_session_limits` (`GET`/`PATCH /v1/projects/{pid}/limits`, `Delete`
     resets `{token:null, remote:null}`, import by `project_id`, `token`/`remote`
     optional `Int64` in `1..1_000_000`).
   - `moq_auth_endpoint` (`GET`/`PUT`/`DELETE /v1/projects/{pid}/auth/endpoint`,
     import by `project_id`, `url` HTTPS public-host validator without IP or
     userinfo, optional `timeout_ms` in `100..10_000`, `origin` and
-    `previous_secret_expires_at` computed, `secret` `Computed` + `Sensitive`
-    populated on the creating `PUT` and preserved across updates / null on
-    import, `Read` removes resource on `404` or `origin == null`, normalized
-    origin drift handling).
+    `previous_secret_expires_at` computed, `secret` `Computed` + `Sensitive`.
+    `Create` sends `PUT` with `IdempotencyKey: client.NewIdempotencyKey()` so a
+    retry after a mid-body drop replays the one-time `secret`, and fails if the
+    response omits `secret`; `Update` sends `PUT` with `Safe: true` and
+    preserves `state.Secret`; `Read` removes resource on `404` or
+    `origin == null` with normalized origin drift handling).
 - **Offline tests (`internal/provider/mock_test.go`):**
   - Build a reusable `httptest.NewServer` + `terraform-plugin-testing` harness
     testing `moq_project`, `data.moq_project`, `moq_public_access` (including

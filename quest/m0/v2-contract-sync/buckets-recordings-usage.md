@@ -34,7 +34,7 @@ Implementation:
 - **New `moq_bucket` resource (`internal/provider/bucket_resource.go`, registered in `provider.go`):**
   - CRUD + `ImportState` (`project_id/id`) against
     `/v1/projects/{pid}/buckets` (`POST`, `GET /{id}`, `PATCH /{id}`,
-    `DELETE /{id}`, `PUT /{id}/credentials`).
+    `DELETE /{id}`, `PUT /{id}/credentials` with `Safe: true`).
   - Attributes: `project_id` (`RequiresReplace`), `id`, `endpoint` (HTTPS
     public-host URL without path/userinfo, max 2000), `bucket` (3–63
     `^[a-z0-9.-]+$`), `region` (optional/computed `""`, max 64

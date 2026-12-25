@@ -26,8 +26,10 @@ Implementation:
   `KIXEL_ENDPOINT`, referencing `kixel_...` organization/project tokens and
   `https://kixel.ai/settings/tokens` in schema descriptions and diagnostics.
 - Update `internal/provider/provider_test.go` (`preCheck`, sweeper) and
-  `.github/workflows/test.yml` acceptance job (`KIXEL_ENDPOINT:
-  https://api.kixel.wtf/v1`, `KIXEL_TOKEN: ${{ secrets.KIXEL_WTF_TOKEN }}`).
+  `.github/workflows/test.yml` acceptance job: switch to
+  `KIXEL_ENDPOINT: https://api.kixel.wtf/v1` and
+  `KIXEL_TOKEN: ${{ secrets.KIXEL_WTF_TOKEN }}`, and re-enable the `push` on
+  `main` trigger that `ci-dev-inner-loop.md` paused during contract sync.
 - Expand `internal/provider/resources_test.go` acceptance tests to cover all
   synced resources (`moq_project`, `moq_public_access`, `moq_session_limits`,
   `moq_auth_endpoint`, `moq_signing_key`, `moq_recording_rule`,
@@ -45,7 +47,6 @@ Implementation:
 
 ## Required
 
-- [Harden HTTP client retries, Retry-After, and pagination](/quest/m0/client-resilience.md) - relies on `PUT` safety, `503 unavailable` / `409 held` retries, and `endpoint`/`token` validation
 - [Sync projects and add public access, limits, and auth endpoint](/quest/m0/v2-contract-sync/projects-access-limits.md) - project, public access, session limits, and auth endpoint synced to `/v1`
 - [Sync signing keys, sync targets, and webhooks to v2](/quest/m0/v2-contract-sync/keys-sync-webhooks.md) - signing key, sync target, and webhook resources synced to `/v1`
 - [Add standalone buckets and sync recording rules, recordings, and usage](/quest/m0/v2-contract-sync/buckets-recordings-usage.md) - bucket, recording rule, recordings, and usage surfaces synced to `/v1`

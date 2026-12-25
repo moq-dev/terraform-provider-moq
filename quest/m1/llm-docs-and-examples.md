@@ -26,15 +26,17 @@ Implementation:
     and `~>` callouts below the first paragraph) so `tfplugindocs` YAML
     frontmatter `description` renders cleanly without stripped raw URLs or
     callout tokens.
-- **Examples & guides (`examples/`, `docs/guides/`, `templates/index.md.tmpl`, `README.md`):**
+- **Examples & guides (`examples/`, `templates/guides/`, `templates/index.md.tmpl`, `README.md`):**
   - Update `examples/quickstart/main.tf` to show version-constraint guidance
     and a `sensitive = true` `private_key` output so quickstart users can mint
     media tokens immediately.
   - Add declarative `import-by-string-id.tf` (`import {}` blocks) alongside
     `import.sh` for every resource.
-  - Add concise Registry guides in `docs/guides/`: least-privilege
-    Organization vs Project token permissions matrix, zero-downtime key/secret
-    rotation, and BYOB bucket + recording setup with `prevent_destroy`.
+  - Author concise Registry guide sources in `templates/guides/` (rendered into
+    `docs/guides/` by `just docs`, since `tfplugindocs` wipes `docs/guides/` on
+    every run): least-privilege Organization vs Project token permissions
+    matrix, zero-downtime key/secret rotation, and BYOB bucket + recording
+    setup with `prevent_destroy`.
   - Document `just install` before `dev_overrides` and the local plugin-dir
     build flow in `README.md`.
 - **Example schema validation test (`internal/provider/examples_test.go`):**

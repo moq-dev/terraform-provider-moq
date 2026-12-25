@@ -37,12 +37,18 @@ Implementation:
   - Switch `Delete` to direct `DELETE /v1/projects/{pid}/keys/{id}` (no prior
     disable call needed, eliminating the disable-then-fail-delete partial
     failure).
-  - Switch symmetric secret fetch to `POST /v1/projects/{pid}/keys/{id}/private`
-    and map response fields `revokedAt`, `canSign`, `managed`, `publicKey`.
-  - Validate `public_key` parses as JWK JSON (or base64url JWK), rejects
-    asymmetric private parameters (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth`),
-    and uses JSON semantic equality so formatting changes never replace the
-    key. Validate `label` (trimmed, max 100 chars) and `project_id` non-empty.
+  - Read `privateKey` directly from `POST /v1/projects/{pid}/keys` on create
+    (v2 returns it for both `HS256` and asymmetric keys, eliminating the extra
+    create-time fetch); for post-import `Read` of symmetric keys, call
+    `POST /v1/projects/{pid}/keys/{id}/private` with `Safe: true` so transient
+    `503`/connection drops retry cleanly, and map response fields `revokedAt`,
+    `canSign`, `managed`, `publicKey`.
+  - Validate `public_key` parses as JWK JSON (or base64url JWK), rejects all
+    private/symmetric secret parameters (`d`, `k`, `p`, `q`, `dp`, `dq`, `qi`,
+    `oth`) and `kty: "oct"` (keeping non-sensitive `public_key` strictly for
+    asymmetric public keys so secrets never print in plan output), and uses
+    JSON semantic equality so formatting changes never replace the key.
+    Validate `label` (trimmed, max 100 chars) and `project_id` non-empty.
 - **`internal/provider/sync_target_resource.go` & `internal/client/types.go`:**
   - Update schema to `project_id`, `id`, `url` (required, sensitive, HTTPS
     public-host validator rejecting own relays and checking Cloudflare draft +
