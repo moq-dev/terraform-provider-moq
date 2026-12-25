@@ -42,10 +42,6 @@ Implementation:
 - Update `templates/index.md.tmpl`, `README.md`, `examples/provider/provider.tf`,
   and regenerate `docs/` with `just docs`.
 
-## Waiting
-
-- Maintainer (action): create a dedicated staging Organization API token (`kixel_...` with `write:projects`) on `https://kixel.wtf` and store it as `KIXEL_WTF_TOKEN` in the `acceptance` GitHub Actions environment of `moq-dev/terraform-provider-moq`. Verify with `gh api repos/moq-dev/terraform-provider-moq/environments/acceptance/secrets --jq '.secrets[].name'` containing `KIXEL_WTF_TOKEN`.
-
 ## Required
 
 - [Sync projects and add public access, limits, and auth endpoint](/quest/m0/v2-contract-sync/projects-access-limits.md) - project, public access, session limits, and auth endpoint synced to `/v1`
