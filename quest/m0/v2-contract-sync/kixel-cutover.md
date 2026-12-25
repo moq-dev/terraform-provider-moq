@@ -28,8 +28,9 @@ Implementation:
 - Update `internal/provider/provider_test.go` (`preCheck`, sweeper) and
   `.github/workflows/test.yml` acceptance job: switch to
   `KIXEL_ENDPOINT: https://api.kixel.wtf/v1` and
-  `KIXEL_TOKEN: ${{ secrets.KIXEL_WTF_TOKEN }}`, and re-enable the `push` on
-  `main` trigger that `ci-dev-inner-loop.md` paused during contract sync.
+  `KIXEL_TOKEN: ${{ secrets.KIXEL_WTF_TOKEN }}`, and drop the
+  job's `workflow_dispatch`-only condition so it runs on `push` to `main` again
+  (and say so in `README.md`).
 - Expand `internal/provider/resources_test.go` acceptance tests to cover all
   synced resources (`moq_project`, `moq_public_access`, `moq_session_limits`,
   `moq_auth_endpoint`, `moq_signing_key`, `moq_recording_rule`,
